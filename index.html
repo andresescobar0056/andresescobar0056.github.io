@@ -375,6 +375,7 @@ tr:last-child td{border-bottom:0}
 .contact .hero-ctas{justify-content:center}
 .contact .btn-ghost{background:transparent;border-color:currentColor;color:inherit}
 .contact .phone-num{margin-top:22px;font-size:.92rem;opacity:.85}
+.contact .phone-num a{text-decoration:underline;text-underline-offset:3px}
 @media(max-width:760px){.contact{padding:52px 22px;border-radius:20px}}
 
 footer.pf-foot{padding:40px 0 110px;color:var(--muted);font-size:.85rem}
@@ -949,7 +950,7 @@ footer.pf-foot .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;g
         <a class="btn btn-wa" data-whatsapp href="#">Escríbeme por WhatsApp</a>
         <a class="btn btn-ghost" data-email href="#">Enviar correo</a>
       </div>
-      <div class="phone-num">WhatsApp: <span data-phone></span></div>
+      <div class="phone-num">WhatsApp: <span data-phone></span> · Correo: <a data-email data-email-text href="#"></a></div>
     </div>
   </div>
 </section>
@@ -958,7 +959,7 @@ footer.pf-foot .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;g
 <footer class="pf-foot pf">
   <div class="wrap">
     <span>© <span id="year">2026</span> <span data-name>Andrés Escobar</span> · Medellín, Colombia</span>
-    <a href="#contacto">Contacto</a>
+    <a data-email data-email-text href="#"></a>
   </div>
 </footer>
 
@@ -1006,7 +1007,7 @@ const CONFIG = {
   nombre: "Andrés Escobar",
   whatsapp: "573128550961",          // Con indicativo 57, sin + ni espacios
   telefonoVisible: "312 855 0961",
-  email: "andresescobarcorrea2@gmail.com",
+  email: "andresescobarcorrea@gmail.com",
   mensaje: "Hola Andrés, vi tu portafolio y me interesa una cotización."
 };
 /* ================================== */
@@ -1185,6 +1186,7 @@ function toast(msg) {
 /* ---------- Datos personales ---------- */
 $$("[data-whatsapp]").forEach(a => { a.href = waUrl(CONFIG.mensaje); a.target = "_blank"; a.rel = "noopener"; });
 $$("[data-email]").forEach(a => a.href = `mailto:${CONFIG.email}`);
+$$("[data-email-text]").forEach(el => el.textContent = CONFIG.email);
 $$("[data-name]").forEach(el => el.textContent = CONFIG.nombre);
 $$("[data-phone]").forEach(el => el.textContent = CONFIG.telefonoVisible);
 $("#year").textContent = new Date().getFullYear();
