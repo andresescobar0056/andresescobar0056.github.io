@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mantenimientos de hoteles</title>
+<meta name="claude:search" content="Demo de una app para controlar mantenimientos de hoteles, con modo administrador y modo trabajador. El administrador programa trabajos y ve qué está sin empezar, faltante, terminado, por facturar o facturado; el trabajador marca lo que hizo y monta el informe con fotos. Lista por hotel en verde petróleo y naranja. También: órdenes de trabajo, control de servicios.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1a1c);--ink:light-dark(#10292c,#e6f1f0);--mute:light-dark(#526a6c,#9db5b5);--line:light-dark(#cfdcdb,#28444a);--soft:light-dark(#e3f0ee,#15303a);--band:#0d4a51;--key:light-dark(#0d4a51,#8ed3cf);--hot:#ff7a1a;--hotink:light-dark(#a84300,#ffa566);--ok:light-dark(#1b6b45,#7dd3a5);--bad:light-dark(#b3261e,#ff9d94)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Barlow Semi Condensed",Barlow,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:2.1rem}h2{font-size:1.55rem}h3{font-size:1.15rem;line-height:1.25}
+p{margin:0}
+header,main{padding-inline:max(5vw,16px)}
+header>div,main{max-width:1240px;margin-inline:auto}
+header{background:var(--band);color:#fff;padding-block:22px 26px}
+.top{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;justify-content:space-between}
+.demo{font-size:.875rem;color:#c5dedd}
+button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
+button,select{min-height:44px;cursor:pointer}
+button{border:1px solid var(--line);background:none;border-radius:6px;padding:8px 14px;font-weight:600;color:var(--key)}
+button:hover{background:var(--soft)}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.main{background:var(--band);border-color:var(--band);color:#fff}.main:hover{background:#0a3a40}
+:root[data-theme=dark] .main{border-color:#2d7d83}
+.link{border:0;padding:8px 6px}.red{color:var(--bad)}
+.rol{display:flex;background:#083338;border-radius:8px;padding:4px}
+.rol button{border:0;color:#d5e8e7;border-radius:5px}.rol button:hover{background:#0d4a51}.rol [aria-pressed=true],.rol [aria-pressed=true]:hover{background:#fff;color:#0d4a51}
+.find{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 18px;align-items:center;margin-top:24px}
+.find .big{font-size:5.5rem;font-weight:700;color:var(--hot);line-height:.9}
+.find p{font-size:1.2rem;font-weight:500;line-height:1.3;max-width:26ch}
+.bar{display:flex;gap:3px;height:16px;margin:24px 0 8px}.bar i{min-width:4px}
+.keys{display:flex;flex-wrap:wrap;gap:4px 22px;font-size:.95rem}.keys b{font-size:1.2rem;font-variant-numeric:tabular-nums}
+.keys span::before{content:"";display:inline-block;width:10px;height:10px;margin-right:7px;background:var(--c)}
+main{padding-block:22px 72px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:8px}
+.mes{display:flex;align-items:center;margin-right:auto}.mes b{min-width:9.5em;text-align:center}.mes b::first-letter{text-transform:uppercase}
+select,input,textarea{border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:9px 11px;width:100%;min-height:44px}
+.tools select{width:auto;max-width:100%}
+textarea{min-height:96px;resize:vertical}
+section{margin-top:30px}section>h2{padding-bottom:9px;border-bottom:3px solid var(--key)}
+article{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 18px;padding:15px 0;border-bottom:1px solid var(--line);align-items:start}
+article.hecho h3{text-decoration:line-through;text-decoration-thickness:2px;color:var(--mute)}
+.meta{color:var(--mute);font-size:.95rem}
+.lado{display:flex;gap:10px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+.est{font-weight:700}.sin{color:var(--mute)}.falta{color:var(--hotink)}.fin{color:var(--ok)}.tarde{color:var(--bad);font-weight:600}
+.cobrar{background:var(--hot);border-color:var(--hot);color:#2b1200}.cobrar:hover{background:#ff8f3f}
+details{grid-column:1/-1}summary{cursor:pointer;font-weight:600;color:var(--key);min-height:32px;width:max-content}
+.inf{background:var(--soft);padding:14px 16px;border-radius:6px;margin-top:4px;display:grid;gap:10px;overflow-wrap:anywhere}
+.inf ul{margin:0;padding-left:20px}.inf p{white-space:pre-line}
+.fotos{display:flex;flex-wrap:wrap;gap:8px}.fotos img{width:112px;height:112px;object-fit:cover;border-radius:4px;display:block}.fotos div{display:grid}
+form{max-width:640px;display:grid;gap:18px}
+label,legend{font-weight:600}label>input,label>select,label>textarea{margin-top:5px;font-weight:400}
+fieldset{border:0;margin:0;padding:0;display:grid;gap:8px}legend{padding:0;margin-bottom:8px}
+.op{display:flex;gap:12px;align-items:center;min-height:48px;padding:8px 14px;border:1px solid var(--line);border-radius:6px;font-weight:500;cursor:pointer}
+.op input{width:20px;height:20px;min-height:0;margin:0;accent-color:var(--band);flex:none}.op:has(:checked){background:var(--soft);border-color:var(--key)}
+.dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.acc{display:flex;flex-wrap:wrap;gap:10px}
+.vacio{padding:34px 0;color:var(--mute);font-size:1.1rem}
+#msg{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:6px;max-width:calc(100% - 32px);width:max-content}#msg:empty{display:none}
+@media(max-width:560px){article{grid-template-columns:minmax(0,1fr)}.lado{justify-content:space-between}.find .big{font-size:4.6rem}.mes{width:100%;justify-content:space-between}.tools select{flex:1}.tools .main{width:100%}}
+</style>
+</head>
+<body>
+<header><div id="cab"></div></header>
+<main id="cuerpo"></main>
+<div id="msg" role="status"></div>
+<script>
+{
+const $=i=>document.getElementById(i), esc=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const TIPOS={
+ 'Mantenimiento de bomba':['Revisión de presión','Limpieza de filtro','Cambio de sellos','Lubricación','Prueba de encendido'],
+ 'Mantenimiento de calentadores':['Revisión de gas','Limpieza de quemadores','Cambio de termostato','Revisión de fugas','Prueba de temperatura'],
+ 'Lavado de colchones':['Aspirado','Desmanchado','Lavado con máquina','Desinfección','Secado'],
+ 'Mantenimiento de aire acondicionado':['Limpieza de filtros','Lavado de serpentín','Revisión de gas refrigerante','Prueba de frío'],
+ 'Otro trabajo':['Revisión','Reparación','Cambio de repuesto','Prueba final']};
+const GENTE=['Carlos Ruiz','Diana Mejía'], EST={sin:'Sin empezar',falta:'Faltante',fin:'Terminado'}, KEY='mantenimientos-demo';
+const MESES='enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre'.split(' ');
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const hoy=()=>iso(new Date()), dia=f=>{const[,m,d]=f.split('-');return +d+' de '+MESES[m-1]}, nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const semilla=()=>{const m=hoy().slice(0,8),T=Object.keys(TIPOS);
+ const j=(id,hotel,t,d,quien,est,fact,hechos=[],nota='',falta='')=>({id,hotel,tipo:T[t],fecha:m+String(d).padStart(2,'0'),quien,est,fact,hechos:hechos.map(i=>TIPOS[T[t]][i]),nota,falta,fotos:[],cuando:est==='sin'?'':m+String(d).padStart(2,'0')});
+ return[
+ j('a1','Hotel Haice',0,4,'Carlos Ruiz','fin',false,[0,1,2,4],'Se cambiaron los sellos de la bomba principal. Quedó trabajando a 45 PSI y sin goteo.'),
+ j('a2','Hotel Haice',1,12,'Carlos Ruiz','falta',false,[0,1],'Se limpiaron los quemadores de los dos calentadores.','Falta cambiar el termostato del calentador 2. Hay que comprar el repuesto.'),
+ j('a3','Hotel Haice',2,27,'Diana Mejía','sin',false),
+ j('b1','Hotel Mirador',2,6,'Diana Mejía','fin',true,[0,1,2,3,4],'Se lavaron 18 colchones de los pisos 2 y 3.'),
+ j('b2','Hotel Mirador',3,15,'Carlos Ruiz','fin',false,[0,1,3],'Ocho equipos limpios. Todos enfriando bien.'),
+ j('c1','Hostal La Ceiba',0,26,'Carlos Ruiz','sin',false),
+ j('c2','Hostal La Ceiba',1,9,'Diana Mejía','fin',true,[0,1,3,4],'Sin fugas. Temperatura estable en 50 grados.')]};
+const base=()=>({jobs:semilla(),rol:'admin',yo:GENTE[0],mes:hoy().slice(0,7),filtro:'',hotel:'',form:null});
+let S;
+const leer=()=>{try{const x=JSON.parse(localStorage.getItem(KEY));return x?.jobs?{...base(),...x,mes:hoy().slice(0,7)}:base()}catch{return base()}};
+const guardar=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+let rel;const avisa=t=>{$('msg').textContent=t;clearTimeout(rel);rel=setTimeout(()=>$('msg').textContent='',3200)};
+const job=id=>S.jobs.find(j=>j.id===id);
+const visibles=()=>S.jobs.filter(j=>j.fecha.startsWith(S.mes)&&(S.rol==='admin'||j.quien===S.yo));
+const opts=(l,v)=>l.map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('');
+const mesTxt=()=>{const[a,m]=S.mes.split('-');return MESES[m-1]+' de '+a};
+
+function cabeza(){
+ const v=visibles(),n=e=>v.filter(j=>j.est===e).length,adm=S.rol==='admin',cob=v.filter(j=>j.est==='fin'&&!j.fact).length,pend=n('sin')+n('falta');
+ const C={fin:'#8ed3cf',falta:'#ffb37a',sin:'#4d8388'},num=adm?cob:pend;
+ const txt=adm?(cob===1?'trabajo terminado que falta por facturar':'trabajos terminados que faltan por facturar'):(pend===1?'trabajo te falta este mes':'trabajos te faltan este mes');
+ return `<div class="top"><div><h1>Mantenimientos</h1><p class="demo">Demo con datos inventados</p></div>
+ <div class="rol" role="group" aria-label="Ver como"><button data-a="rol" data-v="admin" aria-pressed="${adm}">Administrador</button><button data-a="rol" data-v="trab" aria-pressed="${!adm}">Trabajador</button></div></div>`+
+ (S.form?'':`<div class="find"><span class="big">${num}</span><p>${txt}</p></div>
+ <div class="bar" aria-hidden="true">${['fin','falta','sin'].filter(n).map(e=>`<i style="flex:${n(e)};background:${C[e]}"></i>`).join('')}</div>
+ <div class="keys">${[['fin','terminados'],['falta','faltantes'],['sin','sin empezar']].map(([e,t])=>`<span style="--c:${C[e]}"><b>${n(e)}</b> ${t}</span>`).join('')}</div>`);
+}
+const informe=j=>j.est==='sin'?'':`<details${S.abre===j.id?' open':''}><summary>Ver informe</summary><div class="inf"><div><b>Qué se hizo</b><ul>${j.hechos.map(h=>`<li>${esc(h)}</li>`).join('')||'<li>Nada marcado</li>'}</ul></div>${j.nota?`<p>${esc(j.nota)}</p>`:''}${j.falta&&j.est==='falta'?`<p class="falta"><b>Falta:</b> ${esc(j.falta)}</p>`:''}${j.fotos.length?`<div class="fotos">${j.fotos.map((f,i)=>`<img src="${esc(f)}" alt="Foto ${i+1} del trabajo">`).join('')}</div>`:''}<p class="meta">Informe de ${esc(j.quien)}, ${dia(j.cuando)}</p><div><button data-a="copiar" data-v="${j.id}">Copiar informe</button></div></div></details>`;
+function fila(j){
+ const adm=S.rol==='admin',tarde=j.est!=='fin'&&j.fecha<hoy();
+ return `<article class="${j.est==='fin'?'hecho':''}"><div><h3>${esc(j.tipo)}</h3><p class="meta">${dia(j.fecha)}${adm?' · '+esc(j.quien):''}${tarde?' · <span class="tarde">Atrasado</span>':''}</p></div>
+ <div class="lado"><span class="est ${j.est}">${EST[j.est]}</span>${adm?(j.est==='fin'?`<button class="${j.fact?'':'cobrar'}" data-a="fact" data-v="${j.id}" title="Toca para cambiar">${j.fact?'Facturado':'Falta por facturar'}</button>`:'')+`<button class="link" data-a="editar" data-v="${j.id}" aria-label="Editar ${esc(j.tipo)}">Editar</button>`
+ :j.fact?'<span class="meta">Cerrado</span>':`<button class="${j.est==='fin'?'':'main'}" data-a="informe" data-v="${j.id}">${j.est==='sin'?'Montar informe':j.est==='falta'?'Continuar':'Corregir'}</button>`}</div>${informe(j)}</article>`;
+}
+function lista(){
+ const adm=S.rol==='admin',todo=visibles();
+ const v=todo.filter(j=>(!S.hotel||j.hotel===S.hotel)&&(!S.filtro||(S.filtro==='cobrar'?j.est==='fin'&&!j.fact:S.filtro==='fact'?j.fact:j.est===S.filtro))).sort((a,b)=>a.fecha.localeCompare(b.fecha));
+ const hs=[...new Set(v.map(j=>j.hotel))].sort(),todos=[...new Set(S.jobs.map(j=>j.hotel))].sort();
+ return `<div class="tools"><div class="mes"><button data-a="mes" data-v="-1" aria-label="Mes anterior">←</button><b>${mesTxt()}</b><button data-a="mes" data-v="1" aria-label="Mes siguiente">→</button></div>
+ ${adm?`<select id="fhotel" aria-label="Hotel"><option value="">Todos los hoteles</option>${opts(todos,S.hotel)}</select>`:`<select id="fyo" aria-label="Trabajador">${opts(GENTE,S.yo)}</select>`}
+ <select id="ffiltro" aria-label="Estado"><option value="">Todos los estados</option>${[...Object.entries(EST),...(adm?[['cobrar','Falta por facturar'],['fact','Facturado']]:[])].map(([k,t])=>`<option value="${k}"${S.filtro===k?' selected':''}>${t}</option>`).join('')}</select>
+ ${adm?'<button class="main" data-a="nuevo">Programar trabajo</button>':''}</div>`+
+ (hs.map(h=>`<section><h2>${esc(h)}</h2>${v.filter(j=>j.hotel===h).map(fila).join('')}</section>`).join('')||`<p class="vacio">${todo.length?'Ningún trabajo con ese filtro.':adm?'No hay trabajos programados este mes.':'No tienes trabajos este mes.'}</p>`)+
+ `<p style="margin-top:34px"><button class="link" data-a="reset">Reiniciar la demo</button></p>`;
+}
+function formulario(){
+ const f=S.form;
+ if(f.clase==='plan')return `<form id="f"><h2>${f.id?'Editar trabajo':'Programar trabajo'}</h2>
+ <label>Hotel<input id="hotel" value="${esc(f.hotel)}" list="hoteles" required maxlength="80" placeholder="Escribe o elige"></label><datalist id="hoteles">${[...new Set(S.jobs.map(j=>j.hotel))].map(h=>`<option value="${esc(h)}">`).join('')}</datalist>
+ <label>Trabajo<select id="tipo">${opts(Object.keys(TIPOS),f.tipo)}</select></label>
+ <div class="dos"><label>Fecha<input id="fecha" type="date" value="${esc(f.fecha)}" required></label><label>Trabajador<select id="quien">${opts(GENTE,f.quien)}</select></label></div>
+ <div class="acc"><button class="main">${f.id?'Guardar cambios':'Programar'}</button><button type="button" data-a="cerrar">Cancelar</button>${f.id?(f.seguro?`<button type="button" class="red" data-a="borrar">Sí, borrar trabajo e informe</button>`:`<button type="button" class="link red" data-a="seguro">Borrar trabajo</button>`):''}</div></form>`;
+ const j=job(f.id);
+ return `<form id="f"><div><h2>${esc(j.tipo)}</h2><p class="meta">${esc(j.hotel)} · ${dia(j.fecha)}</p></div>
+ <fieldset><legend>¿Qué hiciste?</legend>${TIPOS[j.tipo].map((t,i)=>`<label class="op"><input type="checkbox" id="h${i}" name="hechos" value="${esc(t)}"${f.hechos.includes(t)?' checked':''}>${esc(t)}</label>`).join('')}</fieldset>
+ <label>Informe<textarea id="nota" maxlength="2000" placeholder="Cuenta qué encontraste y cómo quedó">${esc(f.nota)}</textarea></label>
+ <div><label>Fotos<input id="fotos" type="file" accept="image/*" multiple></label><div class="fotos" style="margin-top:10px">${f.fotos.map((x,i)=>`<div><img src="${esc(x)}" alt="Foto ${i+1}"><button type="button" class="link red" data-a="quitar" data-v="${i}">Quitar</button></div>`).join('')}</div></div>
+ <fieldset><legend>¿Cómo quedó?</legend><label class="op"><input type="radio" id="efin" name="est" value="fin"${f.est==='fin'?' checked':''} required>Terminado</label><label class="op"><input type="radio" id="efalta" name="est" value="falta"${f.est==='falta'?' checked':''}>Todavía falta algo</label></fieldset>
+ ${f.est==='falta'?`<label>¿Qué falta?<textarea id="falta" required maxlength="500">${esc(f.falta)}</textarea></label>`:''}
+ <div class="acc"><button class="main">Enviar informe</button><button type="button" data-a="cerrar">Cancelar</button></div></form>`;
+}
+function pinta(){guardar();$('cab').innerHTML=cabeza();$('cuerpo').innerHTML=S.form?formulario():lista()}
+const cierra=()=>{S.form=null;pinta();scrollTo(0,0)}, abre=f=>{S.form=f;pinta();scrollTo(0,0)};
+const acc={
+ rol(v){S.rol=v;S.form=null;S.filtro='';S.hotel='';S.abre='';pinta()},
+ mes(v){const[a,m]=S.mes.split('-').map(Number);S.mes=iso(new Date(a,m-1+ +v,1)).slice(0,7);pinta()},
+ fact(v){const j=job(v);j.fact=!j.fact;pinta();avisa(j.fact?'Marcado como facturado.':'Quedó por facturar.')},
+ nuevo(){abre({clase:'plan',hotel:S.hotel,tipo:Object.keys(TIPOS)[0],fecha:S.mes===hoy().slice(0,7)?hoy():S.mes+'-01',quien:GENTE[0]})},
+ editar(v){const{id,hotel,tipo,fecha,quien}=job(v);abre({clase:'plan',id,hotel,tipo,fecha,quien})},
+ informe(v){const j=job(v);abre({clase:'inf',id:v,hechos:[...j.hechos],nota:j.nota,falta:j.falta,fotos:[...j.fotos],est:j.est==='sin'?'':j.est})},
+ cerrar:cierra, seguro(){S.form.seguro=1;pinta()},
+ borrar(){S.jobs=S.jobs.filter(j=>j.id!==S.form.id);cierra();avisa('Trabajo borrado.')},
+ quitar(v){S.form.fotos.splice(+v,1);pinta()},
+ reset(){S={...base(),rol:S.rol};pinta();scrollTo(0,0);avisa('La demo volvió al inicio.')},
+ async copiar(v){const j=job(v);const t=[j.hotel,j.tipo+', '+dia(j.fecha),'Estado: '+EST[j.est],'','Qué se hizo:',...j.hechos.map(h=>'- '+h),j.nota&&'\n'+j.nota,j.est==='falta'&&j.falta&&'\nFalta: '+j.falta,'\nTrabajador: '+j.quien].filter(x=>x||x==='').join('\n');
+  try{await navigator.clipboard.writeText(t);avisa('Informe copiado. Pégalo en WhatsApp.')}catch{avisa('El navegador no dejó copiar.')}}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)acc[b.dataset.a](b.dataset.v)});
+document.addEventListener('input',e=>{const f=S.form,t=e.target;if(!f||t.id==='fotos')return;
+ if(t.name==='hechos')f.hechos=[...document.querySelectorAll('[name=hechos]:checked')].map(x=>x.value);
+ else if(t.name==='est'){f.est=t.value;pinta();$('e'+f.est).focus();if(f.est==='falta')$('falta').scrollIntoView({block:'center'})}
+ else if(t.id in{hotel:1,tipo:1,fecha:1,quien:1,nota:1,falta:1})f[t.id]=t.value;
+ guardar()});
+const chica=async a=>{const u=URL.createObjectURL(a);try{const m=new Image();m.src=u;await m.decode();const k=Math.min(1,900/Math.max(m.width,m.height)),c=document.createElement('canvas');c.width=m.width*k;c.height=m.height*k;c.getContext('2d').drawImage(m,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.7)}finally{URL.revokeObjectURL(u)}};
+document.addEventListener('change',async e=>{const t=e.target;
+ if(t.id==='fhotel')S.hotel=t.value;else if(t.id==='ffiltro')S.filtro=t.value;else if(t.id==='fyo')S.yo=t.value;
+ else if(t.id==='fotos'){const f=S.form;let mal=0;for(const a of[...t.files].slice(0,Math.max(0,6-f.fotos.length)))try{f.fotos.push(await chica(a))}catch{mal++}if(S.form!==f)return;if(mal)avisa('Una foto no se pudo abrir.');else if(f.fotos.length===6)avisa('Máximo 6 fotos.')}
+ else return;pinta()});
+document.addEventListener('submit',e=>{e.preventDefault();const f=S.form;
+ if(f.clase==='plan'){const hotel=f.hotel.trim();if(!hotel)return avisa('Escribe el hotel.');const j=f.id?job(f.id):{id:nid(),est:'sin',fact:false,hechos:[],nota:'',falta:'',fotos:[],cuando:''};
+  if(f.id&&j.tipo!==f.tipo)j.hechos=j.hechos.filter(h=>TIPOS[f.tipo].includes(h));Object.assign(j,{hotel,tipo:f.tipo,fecha:f.fecha,quien:f.quien});if(!f.id)S.jobs.push(j);S.mes=j.fecha.slice(0,7);S.filtro='';if(S.hotel!==hotel)S.hotel='';cierra();avisa(f.id?'Cambios guardados.':'Trabajo programado para '+j.quien+'.')}
+ else{if(!f.hechos.length&&!f.nota.trim())return avisa('Marca qué hiciste o escribe el informe.');
+  Object.assign(job(f.id),{hechos:f.hechos,nota:f.nota.trim(),falta:f.est==='falta'?f.falta.trim():'',fotos:f.fotos,est:f.est,cuando:hoy()});S.abre=f.id;cierra();avisa('Informe enviado. Ya lo ve el administrador.')}});
+const hot=window.claude?.hot,start=d=>{S=d?.S?.jobs?d.S:leer();pinta()};
+hot?.snapshot?.(()=>({S}));hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body>
+</html>
